@@ -377,8 +377,7 @@ function parseSubmitCheckOutput(text) {
     } else if (n === 2) {
       out.inventories = parseInventory(bodyText);
     } else if (n === 3) {
-      out.overallGate = extractOverallGate(bodyText, text);
-      if (!out.overallGate) out.overallGate = "UNKNOWN";
+      out.overallGate = extractOverallGate(bodyText, text) || null;
     } else if (n === 4) {
       out.matrixRows = parseTable(bodyText, "matrix");
     } else if (n === 5) {
@@ -396,13 +395,13 @@ function parseSubmitCheckOutput(text) {
     }
   }
 
-  // 마지막 줄에서 최종 상태 추출
+  // 마지막 줄에서 최종 상태 추출 (3절에서 게이트를 이미 찾았다면 덮어쓰지 않음)
   const lastLine = lines[lines.length - 1]?.trim() || "";
   const gateMatch = lastLine.match(/^최종 상태:\s*(INSUFFICIENT_INPUT|BLOCKED|REVIEW_REQUIRED|PROVISIONALLY_READY)$/);
-  if (gateMatch) {
+  if (gateMatch && !out.overallGate) {
     out.overallGate = gateMatch[1];
   } else if (!out.overallGate) {
-    // 마지막 줄에 최종 상태가 없으면 본문에서 탐색
+    // 3절에서 못 찾았고 마지막 줄에도 최종 상태가 없으면 본문에서 탐색
     out.overallGate = extractOverallGateFromBody(text) || "UNKNOWN";
   }
 
