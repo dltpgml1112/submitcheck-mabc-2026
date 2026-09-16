@@ -807,7 +807,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     </div>
     <div class="modal-footer">
       <button id="myworkCloseBtn" class="modal-btn">닫기</button>
-      <button id="myworkSaveBtn" class="modal-btn primary">현재 분석 저장</button>
+
     </div>
   </div>
 </div>
@@ -1387,7 +1387,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
   const myworkBody = document.getElementById('myworkBody');
   const myworkClose = document.getElementById('myworkClose');
   const myworkCloseBtn = document.getElementById('myworkCloseBtn');
-  const myworkSaveBtn = document.getElementById('myworkSaveBtn');
+
   const STORAGE_KEY = 'submitcheck_mywork_v1';
   const MAX_ITEMS = 10;
 
@@ -1537,7 +1537,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
   });
   myworkClose.addEventListener('click', () => myworkOverlay.classList.remove('on'));
   myworkCloseBtn.addEventListener('click', () => myworkOverlay.classList.remove('on'));
-  myworkSaveBtn.addEventListener('click', saveAnalysis);
+
   window.addEventListener('click', (e) => {
     if(e.target === myworkOverlay) myworkOverlay.classList.remove('on');
   });
