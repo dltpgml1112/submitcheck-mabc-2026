@@ -959,6 +959,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
 
     // 대시보드 표시
     demo.style.display='grid';
+    demo.querySelector('.dashboard').style.display='grid';
     verifyTime.textContent='검증 일시: '+new Date().toLocaleString('ko-KR');
 
     // 결과 배너
@@ -1082,9 +1083,9 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
       '<div class="detail-pillrow"><span class="status-badge '+stateClass(result.overallGate)+'">'+gateLabel(result.overallGate)+'</span></div>'+
       '<div style="color:var(--muted);font-size:13px">종합 판정: '+gateLabel(result.overallGate)+'</div>'));
     s.push(matrix('4. Requirement–Evidence–Status Matrix / 요구사항 대응표',
-      result.matrixRows,['ID','요구사항(원문 요약)','출처','의무 수준','검증 유형','상태','판정 이유']));
+      result.matrixRows,['ID','원자 요구사항과 출처','의무 수준','검증 유형','근거와 위치','상태','판정 이유']));
     s.push(matrix('5. Rubric Coverage / 평가기준 대응',
-      result.rubricRows,['ID','평가기준(원문 요약)','출처','상태','판정 이유']));
+      result.rubricRows,['ID','평가기준과 출처','배점','근거와 위치','상태','판정 이유']));
     s.push(blockingBlock(result.blockingIssues));
     s.push(warningsBlock(result.warnings));
     s.push(externalBlock(result.externalChecks));
@@ -1108,7 +1109,9 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     const head=cols.map(c=>'<th>'+escapeHtml(c)+'</th>').join('');
     const body=rows.map(r=>{
       const cells=cols.map(c=>{
-        const key=c.toLowerCase().replace(/\s/g,'').replace(/[–-]/g,'');
+        const _raw=c.toLowerCase().replace(/\s/g,'').replace(/[–-]/g,'');
+        const _alias={ '요구사항(원문요약)':'원자요구사항과출처', '평가기준(원문요약)':'평가기준과출처' };
+        const key=_alias[_raw] || _raw;
         const v=r[key]||'';
         if(c==='상태') return '<td><span class="status-badge '+stateClass(v)+'">'+escapeHtml(v)+'</span></td>';
         return '<td>'+escapeHtml(String(v))+'</td>';
@@ -1382,16 +1385,17 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     lines.push('');
     lines.push('4. Requirement–Evidence–Status Matrix / 요구사항 대응표');
     if(r.matrixRows&&r.matrixRows.length){
-      const cols=['ID','atom','source','level','vt','status','reason'];
+      const mCols={id:'ID',원자요구사항과출처:'원자 요구사항과 출처',의무수준:'의무 수준',검증유형:'검증 유형',근거와위치:'근거와 위치',상태:'상태',판정이유:'판정 이유'};
       r.matrixRows.forEach(row=>{
-        lines.push('  '+(cols.map(c=>row[c]||'').join(' | ')));
+        lines.push('  '+Object.values(mCols).map(k=>row[mCols[k]]||'').join(' | '));
       });
     }else lines.push('  NONE');
     lines.push('');
     lines.push('5. Rubric Coverage / 평가기준 대응');
     if(r.rubricRows&&r.rubricRows.length){
+      const rCols={id:'ID',평가기준과출처:'평가기준과 출처',배점:'배점',근거와위치:'근거와 위치',상태:'상태',판정이유:'판정 이유'};
       r.rubricRows.forEach(row=>{
-        lines.push('  '+['id','criterion','source','status','reason'].map(c=>row[c]||'').join(' | '));
+        lines.push('  '+Object.values(rCols).map(k=>row[rCols[k]]||'').join(' | '));
       });
     }else lines.push('  NONE');
     lines.push('');
