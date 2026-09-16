@@ -491,6 +491,20 @@ function parseTable(text, type) {
       }
       continue;
     }
+    if (/^-\s+\S+.*\|.*\|/.test(line)) {
+      const cells = line.split("|").map(c => c.trim()).filter(c => c);
+      if (cells.length >= 2) {
+        const row = {};
+        const keys = type === "rubric"
+          ? ['id', '평가기준과출처', '배점', '근거와위치', '상태', '판정이유']
+          : ['id', '원자요구사항과출처', '의무수준', '적용조건', '검증유형', '근거와위치', '상태', '판정이유'];
+        cells.forEach((c, idx) => {
+          const key = keys[idx] || `col${idx}`;
+          row[key] = c.replace(/^-+\s*/, '');
+        });
+        rows.push(row);
+      }
+    }
   }
   if (!rows.length) {
   const listRows = parseKeyValueList(t, type);
