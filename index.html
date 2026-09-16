@@ -921,7 +921,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
       bannerSub.textContent='아래 MUST FAIL 항목부터 해결해야 제출을 진행할 수 있습니다.';
     } else if(g==='REVIEW_REQUIRED'){
       bannerHeadline.textContent='제출 전 확인이 필요합니다 (REVIEW)';
-      bannerSub.textContent=`확인·수정 필요 항목 ${warnCount + failCount}개, 외부 확인 필요 항목 ${external.length}개가 있습니다.`;
+      bannerSub.textContent=`확인·수정 필요 항목 ${issues.length}개, 외부 확인 필요 항목 ${external.length}개가 있습니다.`;
     } else {
       bannerHeadline.textContent='분석할 수 없습니다 (입력부족)';
       bannerSub.textContent='규정 또는 제출물이 비어 있습니다. 둘 다 입력하거나 파일을 올려 주세요.';
