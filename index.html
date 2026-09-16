@@ -939,6 +939,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     if(s==='PASS') return 'pass';
     if(s==='FAIL') return 'fail';
     if(s==='PARTIAL'||s==='AMBIGUOUS') return 'warn';
+    if(s==='UNKNOWN') return 'warn';
     if(s==='NOT_FOUND') return 'fail';
     if(s==='EXTERNAL_CHECK') return 'external';
     if(s==='N/A') return 'na';
@@ -952,8 +953,20 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
   function render(result){
     lastResult=result;
     const g=result?.overallGate || 'UNKNOWN';
-    const issues=result?.issues || [];
-    const matrixRows=result?.matrixRows || [];
+    const issues0=result?.issues || [];
+    const matrixRows0=result?.matrixRows || [];
+    const issues = issues0.length
+      ? issues0
+      : matrixRows0
+          .filter(r=> !['---','----','','null','undefined'].includes(String(r.id)))
+          .map(r=>({
+            id: r.id || '',
+            atom: r.원자요구사항과출처 || r.id || '',
+            level: r.의무수준 || 'MAY',
+            state: r.상태 || 'NOT_FOUND',
+            reason: r.판정이유 || ''
+          }));
+    result.issues = issues;
     const actions=result?.prioritizedActions || [];
     const external=result?.externalChecks || [];
 
@@ -1026,16 +1039,14 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     });
 
     // 테이블
-    tableBody.innerHTML=matrixRows.map(r=>{
-      const level=r.level||'MAY';
-      const s=r.status||'NOT_FOUND';
-      const sc=stateClass(s);
+    tableBody.innerHTML=issues.map(i=>{
+      const sc=stateClass(i.state);
       return '<tr>'+
         '<td class="col-check"><input type="checkbox"></td>'+
-        '<td class="col-level"><span class="level-badge '+(level==='MUST'?'must':level==='SHOULD'?'should':'may')+'">'+levelLabel(level)+'</span></td>'+
-        '<td class="col-item">'+escapeHtml(r.atom||r.id||'')+'</td>'+
-        '<td class="col-status"><span class="status-badge '+sc+'">'+escapeHtml(s)+'</span></td>'+
-        '<td class="col-reason">'+escapeHtml(r.reason||'')+'</td>'+
+        '<td class="col-level"><span class="level-badge '+(i.level==='MUST'?'must':i.level==='SHOULD'?'should':'may')+'">'+levelLabel(i.level)+'</span></td>'+
+        '<td class="col-item">'+escapeHtml(i.atom||i.id||'')+'</td>'+
+        '<td class="col-status"><span class="status-badge '+sc+'">'+escapeHtml(i.state)+'</span></td>'+
+        '<td class="col-reason">'+escapeHtml(i.reason||'')+'</td>'+
         '<td class="col-guide"><a href="#" class="guide-link" title="가이드 보기">→</a></td>'+
       '</tr>';
     }).join('')||'<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--muted)">표시할 항목이 없습니다</td></tr>';
