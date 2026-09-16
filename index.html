@@ -1590,7 +1590,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
   });
   myworkClose.addEventListener('click', () => myworkOverlay.classList.remove('on'));
   myworkCloseBtn.addEventListener('click', () => myworkOverlay.classList.remove('on'));
-  myworkSaveBtn.addEventListener('click', saveCurrentAnalysis);
+  myworkSaveBtn.addEventListener('click', saveAnalysis);
   window.addEventListener('click', (e) => {
     if(e.target === myworkOverlay) myworkOverlay.classList.remove('on');
   });
