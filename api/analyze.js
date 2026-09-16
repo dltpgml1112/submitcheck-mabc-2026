@@ -492,6 +492,61 @@ function parseTable(text, type) {
       continue;
     }
   }
+  if (!rows.length) {
+  const listRows = parseKeyValueList(t, type);
+  rows.push(...listRows);
+  }
+  return rows;
+}
+
+function parseKeyValueList(text, type) {
+  if (!text || text.trim() === "") return [];
+  const t = text.trim();
+  if (t.toUpperCase() === "NONE" || /^NONE[—\s:]/.test(t)) return [];
+  const rows = [];
+  const mapByKey = {};
+  const lines = t.split(/\n/);
+  let current = null;
+  const keyFor = (key) => key.toLowerCase().replace(/\s/g, "").replace(/[–-]/g, "");
+  for (const raw of lines) {
+    const trimmed = raw.trim();
+    if (!trimmed) {
+      if (current) { mapByKey[current.id] = current; current = null; }
+      continue;
+    }
+    const m = trimmed.match(/^-\s*([^:]+):\s*(.*)/);
+    if (!m) {
+      if (current) { mapByKey[current.id] = current; current = null; }
+      continue;
+    }
+    const k = m[1].trim();
+    const v = m[2].trim();
+    if (/^ID$/i.test(k)) {
+      if (current) mapByKey[current.id] = current;
+      current = { id: v, 원자요구사항과출처: "", 의무수준: "", 적용조건: "", 검증유형: "", 근거와위치: "", 상태: "", 판정이유: "" };
+    } else if (current) {
+      const kk = keyFor(k);
+      if (kk === "원자요구사항과출처") current.원자요구사항과출처 = v;
+      else if (kk === "의무수준") current.의무수준 = v;
+      else if (kk === "적용조건") current.적용조건 = v;
+      else if (kk === "검증유형") current.검증유형 = v;
+      else if (kk === "근거와위치") current.근거와위치 = v;
+      else if (kk === "상태") current.상태 = v;
+      else if (kk === "판정이유") current.판정이유 = v;
+      else if (kk === "평가기준과출처") current.평가기준과출처 = v;
+      else if (kk === "배점") current.배점 = v;
+    }
+  }
+  if (current) mapByKey[current.id] = current;
+  const keys = Object.keys(mapByKey);
+  for (let i = 0; i < keys.length; i++) {
+    const r = mapByKey[keys[i]];
+    if (r.id && type === "rubric") {
+      if (r.평가기준과출처 !== "" || r.근거와위치 !== "" || r.상태 !== "" || r.판정이유 !== "") rows.push(r);
+    } else if (r.id && type === "matrix") {
+      if (r.원자요구사항과출처 !== "" || r.상태 !== "" || r.판정이유 !== "") rows.push(r);
+    }
+  }
   return rows;
 }
 

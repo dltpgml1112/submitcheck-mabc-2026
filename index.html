@@ -998,7 +998,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     // 요약 수치
     const total=issues.length;
     const passCount=issues.filter(i=>i.state==='PASS').length;
-    const warnCount=issues.filter(i=>i.state==='PARTIAL'||i.state==='AMBIGUOUS').length;
+    const warnCount=issues.filter(i=>i.state==='PARTIAL'||i.state==='AMBIGUOUS'||i.state==='EXTERNAL_CHECK').length;
     const failCount=issues.filter(i=>i.state==='FAIL'||i.state==='NOT_FOUND').length;
     statTotal.textContent=total;
     statPass.textContent=passCount;
