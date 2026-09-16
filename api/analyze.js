@@ -424,7 +424,7 @@ function parseInventory(text) {
 }
 
 function extractOverallGate(text, fullText) {
-  const m = text.match(/종합 판정[:\s]*(INSUFFICIENT_INPUT|BLOCKED|REVIEW_REQUIRED|PROVISIONALLY_READY)/i);
+  const m = text.match(/종합\s*(?:판정|게이트)[:\s]*(INSUFFICIENT_INPUT|BLOCKED|REVIEW_REQUIRED|PROVISIONALLY_READY)/i);
   if (m) return m[1].toUpperCase();
   const m2 = text.match(/Overall Gate[:\s]*(INSUFFICIENT_INPUT|BLOCKED|REVIEW_REQUIRED|PROVISIONALLY_READY)/i);
   if (m2) return m2[1].toUpperCase();
@@ -434,7 +434,7 @@ function extractOverallGate(text, fullText) {
 function extractOverallGateFromBody(text) {
   const gates = ["PROVISIONALLY_READY", "REVIEW_REQUIRED", "BLOCKED", "INSUFFICIENT_INPUT"];
   for (const g of gates) {
-    if (new RegExp("종합 판정[:\\s]*" + g).test(text)) return g;
+    if (new RegExp("종합\\s*(?:판정|게이트)[:\\s]*" + g).test(text)) return g;
     if (new RegExp("Overall Gate[:\\s]*" + g, "i").test(text)) return g;
   }
   const lines = text.split(/\r?\n/);
