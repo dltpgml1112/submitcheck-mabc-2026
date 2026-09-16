@@ -1328,17 +1328,17 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     lines.push('');
     lines.push('4. Requirement–Evidence–Status Matrix / 요구사항 대응표');
     if(r.matrixRows&&r.matrixRows.length){
-      const mCols={id:'ID',원자요구사항과출처:'원자 요구사항과 출처',의무수준:'의무 수준',검증유형:'검증 유형',근거와위치:'근거와 위치',상태:'상태',판정이유:'판정 이유'};
+      const mCols={'ID':'id','원자 요구사항과 출처':'원자요구사항과출처','의무 수준':'의무수준','검증 유형':'검증유형','근거와 위치':'근거와위치','상태':'상태','판정 이유':'판정이유'};
       r.matrixRows.forEach(row=>{
-        lines.push('  '+Object.values(mCols).map(k=>row[mCols[k]]||'').join(' | '));
+        lines.push('  '+Object.keys(mCols).map(label=>row[mCols[label]]||'').join(' | '));
       });
     }else lines.push('  NONE');
     lines.push('');
     lines.push('5. Rubric Coverage / 평가기준 대응');
     if(r.rubricRows&&r.rubricRows.length){
-      const rCols={id:'ID',평가기준과출처:'평가기준과 출처',배점:'배점',근거와위치:'근거와 위치',상태:'상태',판정이유:'판정 이유'};
+      const rCols={'ID':'id','평가기준과 출처':'평가기준과출처','배점':'배점','근거와 위치':'근거와위치','상태':'상태','판정 이유':'판정이유'};
       r.rubricRows.forEach(row=>{
-        lines.push('  '+Object.values(rCols).map(k=>row[rCols[k]]||'').join(' | '));
+        lines.push('  '+Object.keys(rCols).map(label=>row[rCols[label]]||'').join(' | '));
       });
     }else lines.push('  NONE');
     lines.push('');
