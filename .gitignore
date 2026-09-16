@@ -37,3 +37,5 @@ index-v5-editorial-warm.html
 .hermes/*
 !.hermes/roles/
 !.hermes/roles/*.md
+.vercel
+.env*

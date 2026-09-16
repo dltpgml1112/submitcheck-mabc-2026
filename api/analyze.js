@@ -10,126 +10,158 @@ const API_KEY = process.env.UPSTAGE_API_KEY; // Production + Preview 환경변�
 const MODEL_URL = `${BASE_URL}/chat/completions`;
 
 // Vercel Serverless Function 진입점
-export default async function handler(request) {
+async function handler(request, response) {
+  console.log('[HANDLER] 진입 요청메서드=' + request.method + ' URL=' + request.url);
+
   // GET이면 간단한 상태 응답 (도구 아님)
   if (request.method === "GET") {
-    return {
-      status: 200,
-      headers: { "Content-Type": "application/json" },
-      body: { ok: true, name: "submitcheck-api", model: MODEL }
-    };
+    console.log('[HANDLER] GET 분기 진입');
+    console.log('[HANDLER] GET 응답 직전');
+    const body = { ok: true, name: "submitcheck-api", model: MODEL };
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify(body));
+    return;
   }
 
   if (request.method !== "POST") {
-    return { status: 405, body: { error: "Method not allowed" } };
+    console.log('[HANDLER] POST 아님 → 405');
+    response.statusCode = 405;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify({ error: "Method not allowed" }));
+    return;
   }
 
+  console.log('[HANDLER] POST body 파싱 시도');
   let body;
   try {
-    body = await request.json();
+    body = request.body;
+    if (body == null) body = {};
   } catch {
-    return { status: 400, body: { error: "유효하지 않은 JSON 본문" } };
+    console.log('[HANDLER] body 파싱 실패 → 400');
+    response.statusCode = 400;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify({ error: "유효하지 않은 JSON 본문" }));
+    return;
   }
 
   const regulation = (body.regulation && typeof body.regulation === "string") ? body.regulation.trim() : "";
   const submission = (body.submission && typeof body.submission === "string") ? body.submission.trim() : "";
+  console.log('[HANDLER] body 파싱 완료 regulation=' + typeof regulation + '[' + regulation.length + '] submission=' + typeof submission + '[' + submission.length + ']');
 
   // 입력 부족 게이트
   if (!regulation || !submission) {
-    return {
-      status: 400,
-      body: {
-        overallGate: "INSUFFICIENT_INPUT",
-        issues: [],
-        blockingIssues: [],
-        warnings: [],
-        externalChecks: [],
-        prioritizedActions: [{ order: "NOW", target: "입력", action: "규정과 제출물을 모두 입력하세요." }],
-        scope: "규정 또는 제출물 중 한쪽이 비어 있어 분석을 시작할 수 없음.",
-        inventories: [],
-        matrixRows: [],
-        rubricRows: [],
-        handoff: "규정 또는 제출물 중 한쪽이 비어 있어 분석을 시작할 수 없음. 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
-        disclaimer: "이 결과는 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않습니다.",
-        error: "규제 또는 제출물 중 하나 이상이 비어 있습니다."
-      }
+    console.log('[HANDLER] 입력 부족 → INSUFFICIENT_INPUT 조기반환');
+    const respBody = {
+      overallGate: "INSUFFICIENT_INPUT",
+      issues: [],
+      blockingIssues: [],
+      warnings: [],
+      externalChecks: [],
+      prioritizedActions: [{ order: "NOW", target: "입력", action: "규정과 제출물을 모두 입력하세요." }],
+      scope: "규정 또는 제출물 중 한쪽이 비어 있어 분석을 시작할 수 없음.",
+      inventories: [],
+      matrixRows: [],
+      rubricRows: [],
+      handoff: "규정 또는 제출물 중 한쪽이 비어 있어 분석을 시작할 수 없음. 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
+      disclaimer: "이 결과는 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않습니다.",
+      error: "규제 또는 제출물 중 하나 이상이 비어 있습니다."
     };
+    response.statusCode = 400;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify(respBody));
+    return;
   }
 
-  // Solar 호출로 SubmitCheck 방법론 적용
+  console.log('[HANDLER] 프롬프트 빌드 시작');
   const prompt = buildSubmitCheckPrompt(regulation, submission);
+  console.log('[HANDLER] 프롬프트 빌드 완료 길이=' + prompt.length);
+
+  console.log('[HANDLER] Solar 호출 직전');
   let llmResult;
   try {
     llmResult = await callSolar(prompt);
   } catch (err) {
-    // 호출 실패 시 "확인 불가"로 남기고 구조만 유지
-    return {
-      status: 502,
-      body: {
-        overallGate: "REVIEW_REQUIRED",
-        issues: [],
-        blockingIssues: [],
-        warnings: [{ id: "LLM_CALL", reason: "Solar 호출 중 오류가 발생했습니다. 서비스 운영팀에 문의하세요." }],
-        externalChecks: [],
-        prioritizedActions: [
-          { order: "NOW", target: "서비스 호출", action: "Solar 호출 오류를 확인하세요. 현재는 규칙 기반 결과를 일부 대체할 수 없음(확인 불가)." }
-        ],
-        scope: "Solar 호출 오류로 SubmitCheck 방법론의 완전 적용이 제한됨(확인 불가).",
-        matrixRows: [],
-        rubricRows: [],
-        handoff: "Solar 호출 오류로 분석이 제한됨(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
-        disclaimer: "Solar 호출 오류로 분석이 제한됨(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
-        error: "Solar 호출 오류"
-      }
+    console.log('[HANDLER] Solar 호출 실패 err=' + safeMessage(err));
+    const respBody = {
+      overallGate: "REVIEW_REQUIRED",
+      issues: [],
+      blockingIssues: [],
+      warnings: [{ id: "LLM_CALL", reason: "Solar 호출 중 오류가 발생했습니다. 서비스 운영팀에 문의하세요." }],
+      externalChecks: [],
+      prioritizedActions: [
+        { order: "NOW", target: "서비스 호출", action: "Solar 호출 오류를 확인하세요. 현재는 규칙 기반 결과를 일부 대체할 수 없음(확인 불가)." }
+      ],
+      scope: "Solar 호출 오류로 SubmitCheck 방법론의 완전 적용이 제한됨(확인 불가).",
+      matrixRows: [],
+      rubricRows: [],
+      handoff: "Solar 호출 오류로 분석이 제한됨(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
+      disclaimer: "Solar 호출 오류로 분석이 제한됨(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
+      error: "Solar 호출 오류"
     };
+    response.statusCode = 502;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify(respBody));
+    return;
   }
 
-  // LLM 응답을 SubmitCheck 고정 계약 구조로 파싱
+  console.log('[HANDLER] Solar 응답 수신 길이=' + llmResult.length);
+  console.log('[HANDLER] parseSubmitCheckOutput 진입');
   const parsed = parseSubmitCheckOutput(llmResult);
   if (!parsed) {
-    // 파싱 실패 시 구조 유지 + 경고
-    return {
-      status: 200,
-      body: {
-        overallGate: "REVIEW_REQUIRED",
-        issues: [],
-        blockingIssues: [],
-        warnings: [{ id: "PARSE", reason: "Solar 출력이 SubmitCheck 10개 섹션 고정 계약을 만족하도록 파싱되지 않음(확인 불가)." }],
-        externalChecks: [],
-        prioritizedActions: [
-          { order: "NOW", target: "출력 구조", action: "Solar 출력이 10개 섹션 계약을 따르지 않음. 프롬프트·파싱을 확인하세요." }
-        ],
-        scope: "Solar 출력이 SubmitCheck 10개 섹션 고정 계약을 만족하지 않아 파싱되지 않음(확인 불가).",
-        inventories: [{ kind: "규정", text: regulation.slice(0, 300) + (regulation.length > 300 ? "…" : "") }],
-        matrixRows: [],
-        rubricRows: [],
-        handoff: "Solar 출력이 SubmitCheck 10개 섹션 계약을 만족하지 않아 파싱되지 않음(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
-        disclaimer: "Solar 출력이 SubmitCheck 10개 섹션 계약을 만족하지 않아 파싱되지 않음(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음."
-      }
+    console.log('[HANDLER] 파싱 실패(null) → REVIEW_REQUIRED + PARSE 경고');
+    const respBody = {
+      overallGate: "REVIEW_REQUIRED",
+      issues: [],
+      blockingIssues: [],
+      warnings: [{ id: "PARSE", reason: "Solar 출력이 SubmitCheck 10개 섹션 고정 계약을 만족하도록 파싱되지 않음(확인 불가)." }],
+      externalChecks: [],
+      prioritizedActions: [
+        { order: "NOW", target: "출력 구조", action: "Solar 출력이 10개 섹션 계약을 따르지 않음. 프롬프트·파싱을 확인하세요." }
+      ],
+      scope: "Solar 출력이 SubmitCheck 10개 섹션 고정 계약을 만족하지 않아 파싱되지 않음(확인 불가).",
+      inventories: [{ kind: "규정", text: regulation.slice(0, 300) + (regulation.length > 300 ? "…" : "") }],
+      matrixRows: [],
+      rubricRows: [],
+      handoff: "Solar 출력이 SubmitCheck 10개 섹션 계약을 만족하지 않아 파싱되지 않음(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음.",
+      disclaimer: "Solar 출력이 SubmitCheck 10개 섹션 고정 계약을 만족하지 않아 파싱되지 않음(확인 불가). 제공 자료 범위의 잠정 점검이며 공식 접수·심사 결과를 보장하지 않음."
     };
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify(respBody));
+    return;
   }
-
-  // 파싱 성공 시 검증: 10개 섹션 존재, 마지막 줄에 최종 상태 포함 등
+  console.log('[HANDLER] 파싱 완료 overallGate=' + parsed.overallGate);
+  console.log('[HANDLER] validateSubmitCheckOutput 진입');
   const validated = validateSubmitCheckOutput(parsed);
   if (!validated.ok) {
-    return {
-      status: 200,
-      body: {
-        ...parsed,
-        warnings: [
-          ...(parsed.warnings || []),
-          { id: "VALIDATE", reason: validated.reason || "출력 구조 검증 실패(확인 불가)." }
-        ],
-        prioritizedActions: [
-          ...(parsed.prioritizedActions || []),
-          { order: "NOW", target: "출력 검증", action: validated.reason || "출력 구조 검증 실패. 프롬프트·파싱을 확인하세요." }
-        ]
-      }
+    console.log('[HANDLER] 검증 실패 → warnings·actions 병합 반환');
+    const respBody = {
+      ...parsed,
+      warnings: [
+        ...(parsed.warnings || []),
+        { id: "VALIDATE", reason: validated.reason || "출력 구조 검증 실패(확인 불가)." }
+      ],
+      prioritizedActions: [
+        ...(parsed.prioritizedActions || []),
+        { order: "NOW", target: "출력 검증", action: validated.reason || "출력 구조 검증 실패. 프롬프트·파싱을 확인하세요." }
+      ]
     };
+    response.statusCode = 200;
+    response.setHeader("Content-Type", "application/json");
+    response.end(JSON.stringify(respBody));
+    return;
   }
+  console.log('[HANDLER] 검증 완료 ok=' + validated.ok);
 
-  return { status: 200, body: parsed };
+  response.statusCode = 200;
+  response.setHeader("Content-Type", "application/json");
+  response.end(JSON.stringify(parsed));
+  console.log('[HANDLER] 응답 전송 완료 gate=' + parsed.overallGate);
 }
+
+module.exports = handler;
+
 
 function buildSubmitCheckPrompt(regulation, submission) {
   // SKILL.md 원문 전체를 프롬프트 앞에 넣어 규칙 준수 강제

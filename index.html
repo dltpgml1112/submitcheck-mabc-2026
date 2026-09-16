@@ -445,6 +445,73 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
   .stat-num{font-size:28px}
   .dashboard{grid-template-columns:1fr}
 }
+
+/* ========== 파일 업로드 ========== */
+.file-upload-area{margin-top:12px}
+.file-upload-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.file-upload-btn{display:inline-flex;align-items:center;gap:6px;cursor:pointer;
+  padding:8px 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:500;
+  background:var(--bg-gradient);border:1px solid var(--line);color:var(--ink-2);
+  transition:all .12s}
+.file-upload-btn:hover{background:var(--panel);border-color:rgb(195,206,228)}
+.file-upload-btn input{display:none}
+.file-hint{font-size:11.5px;color:var(--muted)}
+.file-list{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.file-item{display:flex;align-items:center;gap:8px;padding:8px 10px;
+  background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13px}
+.file-icon{display:inline-flex;align-items:center;justify-content:center;
+  padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;
+  background:var(--accent-soft);color:var(--accent-ink)}
+.file-name{flex:1;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-size{font-size:11.5px;color:var(--muted)}
+.file-remove{display:inline-flex;align-items:center;justify-content:center;
+  width:22px;height:22px;border-radius:50%;border:none;background:transparent;
+  color:var(--muted);cursor:pointer;font-size:16px;line-height:1;
+  transition:all .12s}
+.file-remove:hover{background:var(--error-bg);color:var(--fail)}
+
+/* ========== 내 작업 모달 ========== */
+.modal-overlay{position:fixed;inset:0;background:rgba(6,18,38,.42);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;z-index:100;padding:24px}
+.modal-overlay.on{display:flex}
+.modal{width:680px;max-width:100%;max-height:86vh;overflow:auto;background:var(--panel);
+  border-radius:18px;box-shadow:var(--shadow-lg)}
+.modal-header{padding:22px 24px 16px;border-bottom:1px solid var(--line-soft);
+  display:flex;align-items:center;justify-content:space-between}
+.modal-title{font-size:18px;font-weight:700;margin:0}
+.modal-close{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;
+  border-radius:50%;border:none;background:var(--bg-gradient);color:var(--ink-2);cursor:pointer;
+  font-size:20px;transition:all .12s}
+.modal-close:hover{background:var(--error-bg);color:var(--fail)}
+.modal-empty{padding:40px 24px;text-align:center;color:var(--muted)}
+.modal-empty strong{display:block;font-size:14px;color:var(--ink-2);margin-bottom:6px}
+.modal-list{padding:4px 0}
+.modal-item{display:flex;gap:14px;align-items:flex-start;padding:14px 20px;border-bottom:1px solid var(--line-soft);
+  transition:background .12s;cursor:pointer}
+.modal-item:last-child{border-bottom:none}
+.modal-item:hover{background:var(--bg-gradient)}
+.modal-item-top{flex:1;min-width:0}
+.modal-item-title{font-size:14.5px;font-weight:650;margin:0 0 2px;line-height:1.35}
+.modal-item-sub{font-size:12px;color:var(--muted);margin:0}
+.modal-item-gambar{display:flex;align-items:center;justify-content:center;width:46px;height:46px;
+  border-radius:10px;font-size:13px;font-weight:700;color:#fff;flex:0 0 auto;
+  box-shadow:rgba(0,0,0,.12) 0 2px 6px}
+.modal-item-gambar.go{background:var(--pass)}
+.modal-item-gambar.review{background:var(--warn)}
+.modal-item-gambar.nogo{background:var(--fail)}
+.modal-item-gambar.empty{background:var(--muted)}
+.modal-item-meta{display:flex;flex-direction:column;gap:2px;font-size:11.5px;color:var(--muted);
+  flex:0 0 auto;min-width:96px;align-self:flex-start}
+.modal-item-meta .date{font-weight:500}
+.modal-item-meta .files{font-size:11px}
+.modal-footer{padding:12px 20px 16px;border-top:1px solid var(--line-soft);
+  display:flex;justify-content:flex-end;gap:8px}
+.modal-btn{display:inline-flex;align-items:center;justify-content:center;
+  padding:8px 14px;border-radius:8px;font:inherit;font-size:13px;font-weight:550;cursor:pointer;
+  border:1px solid var(--line);background:var(--panel);color:var(--ink-2);transition:all .12s}
+.modal-btn:hover{background:var(--bg-gradient);border-color:rgb(195,206,228)}
+.modal-btn.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+.modal-btn.primary:hover{background:var(--accent-deep)}
 </style>
 </head>
 <body>
@@ -468,7 +535,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
       <a href="#guide">가이드</a>
     </nav>
     <div class="header-actions">
-      <a href="#" class="btn-ghost-sm">내 작업</a>
+      <a href="#" id="myworkLink" class="btn-ghost-sm">내 작업</a>
       <a href="#analyze" class="btn-primary-sm">지금 시작하기</a>
     </div>
   </div>
@@ -585,6 +652,32 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
         <button id="analyzeBtn" class="btn btn-primary" type="button">분석하기</button>
         <button id="sampleBtn" class="btn btn-secondary" type="button">예시 데이터로 시연</button>
         <button id="clearBtn" class="btn btn-ghost" type="button">입력 지우기</button>
+      </div>
+
+      <!-- 파일 업로드: 규정(단일) -->
+      <div class="file-upload-area">
+        <div class="file-upload-row">
+          <span class="input-label" style="margin:0">규정 파일 (PDF·DOCX·TXT·MD, 1개)</span>
+          <label class="file-upload-btn">
+            파일 선택
+            <input type="file" id="regulationFileInput" accept=".pdf,.docx,.txt,.md">
+          </label>
+          <span class="file-hint">텍스트 직접 입력도 함께 쓸 수 있습니다.</span>
+        </div>
+        <div class="file-list" id="regulationFileList"></div>
+      </div>
+
+      <!-- 파일 업로드: 제출물(다중) -->
+      <div class="file-upload-area">
+        <div class="file-upload-row">
+          <span class="input-label" style="margin:0">제출물 파일 (PDF·DOCX·TXT·MD, 여러 개)</span>
+          <label class="file-upload-btn">
+            파일 선택
+            <input type="file" id="submissionFileInput" accept=".pdf,.docx,.txt,.md" multiple>
+          </label>
+          <span class="file-hint">여러 파일을 올리면 순서대로 텍스트를 이어 붙입니다.</span>
+        </div>
+        <div class="file-list" id="submissionFileList"></div>
       </div>
     </div>
   </section>
@@ -767,8 +860,32 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
 
 </div>
 
+<!-- ========== 내 작업 모달 ========== -->
+<div id="myworkOverlay" class="modal-overlay">
+  <div class="modal" role="dialog" aria-label="내 작업">
+    <div class="modal-header">
+      <h2 class="modal-title">내 작업</h2>
+      <button id="myworkClose" class="modal-close" aria-label="닫기">×</button>
+    </div>
+    <div id="myworkBody">
+      <div class="modal-empty">
+        <strong>최근 검사 내역이 없습니다</strong>
+        분석을 완료하면 여기에 저장됩니다.
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button id="myworkCloseBtn" class="modal-btn">닫기</button>
+      <button id="myworkSaveBtn" class="modal-btn primary">현재 분석 저장</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
 <script>
-(function(){
+(function() {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
   const R=document.getElementById('regulation');
   const S=document.getElementById('submission');
   const btn=document.getElementById('analyzeBtn');
@@ -810,10 +927,10 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
   }
   function gateLabel(g){
     return {
-      'PROVISIONALLY_READY':'PASS',
+      'PROVISIONALLY_READY':'GO',
       'REVIEW_REQUIRED':'REVIEW',
-      'BLOCKED':'FAIL',
-      'INSUFFICIENT_INPUT':'—'
+      'BLOCKED':'NO-GO',
+      'INSUFFICIENT_INPUT':'입력부족'
     }[g]||'—';
   }
 
@@ -851,17 +968,17 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     bannerLabel.textContent=gateLabel(g);
 
     if(g==='PROVISIONALLY_READY'){
-      bannerHeadline.textContent='지금 제출 가능합니다 (잠정)';
+      bannerHeadline.textContent='지금 제출 가능합니다 (GO, 잠정)';
       bannerSub.textContent='적용 가능한 모든 MUST가 통과했고, 필수 모호성·외부 확인 항목이 없습니다.';
     } else if(g==='BLOCKED'){
-      bannerHeadline.textContent='지금 제출하면 안 됩니다 — 필수 요건이 해결 안 됨';
+      bannerHeadline.textContent='제출 불가 (NO-GO) — 필수 요건이 해결되지 않았습니다';
       bannerSub.textContent='아래 MUST FAIL 항목부터 해결해야 제출을 진행할 수 있습니다.';
     } else if(g==='REVIEW_REQUIRED'){
-      bannerHeadline.textContent='지금 바로 제출은 보류 — 아래 항목을 확인·수정 필요';
+      bannerHeadline.textContent='제출 전 확인이 필요합니다 (REVIEW)';
       bannerSub.textContent=`확인·수정 필요 항목 ${issues.length}개, 외부 확인 필요 항목 ${external.length}개가 있습니다.`;
     } else {
-      bannerHeadline.textContent='분석 결과를 확인 중입니다';
-      bannerSub.textContent='';
+      bannerHeadline.textContent='분석할 수 없습니다 (입력부족)';
+      bannerSub.textContent='규정 또는 제출물이 비어 있습니다. 둘 다 입력하거나 파일을 올려 주세요.';
     }
 
     // 요약 수치
@@ -963,7 +1080,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     s.push(section('2. Input Inventory / 입력 자료',renderInventory(result.inventories)));
     s.push(section('3. Overall Gate / 종합 판정',
       '<div class="detail-pillrow"><span class="status-badge '+stateClass(result.overallGate)+'">'+gateLabel(result.overallGate)+'</span></div>'+
-      '<div style="color:var(--muted);font-size:13px">종합 판정: '+result.overallGate+'</div>'));
+      '<div style="color:var(--muted);font-size:13px">종합 판정: '+gateLabel(result.overallGate)+'</div>'));
     s.push(matrix('4. Requirement–Evidence–Status Matrix / 요구사항 대응표',
       result.matrixRows,['ID','요구사항(원문 요약)','출처','의무 수준','검증 유형','상태','판정 이유']));
     s.push(matrix('5. Rubric Coverage / 평가기준 대응',
@@ -1077,6 +1194,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
       const data=await res.json();
       render(data);
       demo.scrollIntoView({behavior:'smooth',block:'start'});
+      autoSave();
     }catch(e){
       demo.style.display='grid';
       banner.className='result-banner review';
@@ -1117,7 +1235,124 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     dashTitle.textContent='—';
     verifyTime.textContent='검증 일시: —';
     filterChips.innerHTML='';
+    regulationFiles.length = 0;
+    submissionFiles.length = 0;
+    regList.innerHTML = '';
+    subList.innerHTML = '';
   }
+
+  // ---------- 파일 업로드 ----------
+
+  const regulationFiles = [];
+  const submissionFiles = [];
+
+  const regInput = document.getElementById('regulationFileInput');
+  const subInput = document.getElementById('submissionFileInput');
+  const regListEl = document.getElementById('regulationFileList');
+  const subListEl = document.getElementById('submissionFileList');
+
+  function allowedExt(name) {
+    const dotIndex = name.lastIndexOf('.');
+    const ext = dotIndex >= 0 ? name.slice(dotIndex + 1).toLowerCase() : '';
+    return ['pdf', 'docx', 'txt', 'md'].includes(ext);
+  }
+
+  async function extractText(file) {
+    const dotIndex = file.name.lastIndexOf('.');
+    const ext = dotIndex >= 0 ? file.name.slice(dotIndex + 1).toLowerCase() : '';
+    if (ext === 'pdf') {
+      const buf = await file.arrayBuffer();
+      const pdf = await pdfjsLib.getDocument({data: new Uint8Array(buf)}).promise;
+      const pieces = [];
+      for (let i = 1; i <= pdf.numPages; i++) {
+        const page = await pdf.getPage(i);
+        const content = await page.getTextContent();
+        pieces.push(content.items.map(item => item.str).join(' '));
+      }
+      return pieces.join('\n\n');
+    } else if (ext === 'docx') {
+      const buf = await file.arrayBuffer();
+      const result = await mammoth.extractRawText({arrayBuffer: buf});
+      return result.value;
+    } else {
+      return await file.text();
+    }
+  }
+
+  function formatSize(bytes) {
+    if (bytes < 1024) return bytes + ' B';
+    if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' KB';
+    return (bytes / 1048576).toFixed(1) + ' MB';
+  }
+
+  function addFileToList(filesArr, file, textarea, isMulti) {
+    if (!allowedExt(file.name)) {
+      filesArr.push({name: file.name, size: file.size, status: 'DENIED'});
+      renderFileList(filesArr, textarea, isMulti);
+      return;
+    }
+    if (filesArr.some(f => f.name === file.name && f.status === 'OK')) return;
+    filesArr.push({name: file.name, size: file.size, status: 'LOADING'});
+    renderFileList(filesArr, textarea, isMulti);
+    extractText(file).then(text => {
+      const entry = filesArr.find(f => f.name === file.name);
+      if (entry) {
+        entry.text = text;
+        entry.status = 'OK';
+        const existing = textarea.value.trim();
+        textarea.value = isMulti
+          ? (existing ? existing + '\n\n--- ' + file.name + ' ---\n\n' + text : '--- ' + file.name + ' ---\n\n' + text)
+          : (existing ? existing + '\n\n' + text : text);
+      }
+      renderFileList(filesArr, textarea, isMulti);
+    }).catch(err => {
+      const entry = filesArr.find(f => f.name === file.name);
+      if (entry) {
+        entry.status = 'FAILED';
+        entry.error = (err && err.message) ? err.message : '추출 실패';
+      }
+      renderFileList(filesArr, textarea, isMulti);
+    });
+  }
+
+  function renderFileList(filesArr, textarea, isMulti) {
+    const el = isMulti ? subListEl : regListEl;
+    el.innerHTML = filesArr.map(f => {
+      const icon = f.status === 'OK' ? '✓' : (f.status === 'LOADING' ? '…' : '✕');
+      const bg = f.status === 'OK' ? 'var(--pass-bg)' : 'var(--fail-bg)';
+      const color = f.status === 'OK' ? 'var(--pass)' : 'var(--fail)';
+      const label = f.status === 'OK' ? '추출 완료'
+        : (f.status === 'DENIED' ? '지원 안 함'
+          : (f.status === 'FAILED' ? (f.error || '추출 실패') : (f.status === 'LOADING' ? '추출 중' : '')));
+      return '<div class="file-item">' +
+        '<span class="file-icon" style="background:' + bg + ';color:' + color + '">' + icon + '</span>' +
+        '<span class="file-name" title="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</span>' +
+        (f.size ? '<span class="file-size">' + formatSize(f.size) + '</span>' : '') +
+        (label ? '<span class="file-size" style="color:' + color + '">' + escapeHtml(label) + '</span>' : '') +
+        '<button class="file-remove" data-action="' + (isMulti ? 'sub' : 'reg') + '" data-name="' + escapeHtml(f.name) + '" title="제거">×</button>' +
+        '</div>';
+    }).join('');
+    el.querySelectorAll('[data-action]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const arr = btn.dataset.action === 'reg' ? regulationFiles : submissionFiles;
+        const textarea = btn.dataset.action === 'reg' ? R : S;
+        const isMulti = btn.dataset.action === 'sub';
+        const idx = arr.findIndex(f => f.name === btn.dataset.name);
+        if (idx >= 0) arr.splice(idx, 1);
+        renderFileList(arr, textarea, isMulti);
+      });
+    });
+  }
+
+  regInput.addEventListener('change', () => {
+    Array.from(regInput.files).forEach(f => addFileToList(regulationFiles, f, R, false));
+    regInput.value = '';
+  });
+
+  subInput.addEventListener('change', () => {
+    Array.from(subInput.files).forEach(f => addFileToList(submissionFiles, f, S, true));
+    subInput.value = '';
+  });
 
   function downloadResult(){
     if(!lastResult) return;
@@ -1143,7 +1378,7 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     }else lines.push('  NONE');
     lines.push('');
     lines.push('3. Overall Gate / 종합 판정');
-    lines.push('  '+(r.overallGate||'UNKNOWN'));
+    lines.push('  '+(gateLabel(r.overallGate)||'UNKNOWN'));
     lines.push('');
     lines.push('4. Requirement–Evidence–Status Matrix / 요구사항 대응표');
     if(r.matrixRows&&r.matrixRows.length){
@@ -1197,6 +1432,170 @@ h1.hero-title .accent{color:var(--accent-deep);font-weight:700}
     detailContent.classList.toggle('on');
     detailToggle.textContent=detailContent.classList.contains('on')?
       '상세 보고서 닫기':'상세 보고서 보기';
+  });
+
+  // 내 작업 모달
+  const myworkLink = document.getElementById('myworkLink');
+  const myworkOverlay = document.getElementById('myworkOverlay');
+  const myworkBody = document.getElementById('myworkBody');
+  const myworkClose = document.getElementById('myworkClose');
+  const myworkCloseBtn = document.getElementById('myworkCloseBtn');
+  const myworkSaveBtn = document.getElementById('myworkSaveBtn');
+  const STORAGE_KEY = 'submitcheck_mywork_v1';
+  const MAX_ITEMS = 10;
+
+  function loadMyWork(){
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return [];
+      const arr = JSON.parse(raw);
+      return Array.isArray(arr) ? arr.slice(0, MAX_ITEMS) : [];
+    } catch { return []; }
+  }
+
+  function saveMyWork(items){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items.slice(0, MAX_ITEMS))); } catch {}
+  }
+
+  function formatTime(ts){
+    return new Date(ts).toLocaleString('ko-KR');
+  }
+
+  function gateBadgeClass(g){
+    return g==='PROVISIONALLY_READY' ? 'go' : (g==='REVIEW_REQUIRED' ? 'review' : (g==='BLOCKED' ? 'nogo' : 'empty'));
+  }
+
+  function renderMyWorkList(){
+    const items = loadMyWork();
+    if(!items.length){
+      myworkBody.innerHTML = '<div class="modal-empty"><strong>최근 검사 내역이 없습니다</strong>분석을 완료하면 여기에 저장됩니다.</div>';
+      return;
+    }
+    myworkBody.innerHTML = '<div class="modal-list">' + items.map((it, idx) => {
+      const g = it.overallGate || 'UNKNOWN';
+      const badge = gateBadgeClass(g);
+      const gLabel = gateLabel(g);
+      const date = formatTime(it.timestamp);
+      const fileCount = (it.regulationFiles||[]).length + (it.submissionFiles||[]).length;
+      const fileInfo = fileCount ? fileCount + '개 파일' : '파일 없음';
+      const regLen = it.regulationText ? Math.min(it.regulationText.length, 2000) : 0;
+      const subLen = it.submissionText ? Math.min(it.submissionText.length, 2000) : 0;
+      return '<div class="modal-item" data-idx="' + idx + '">' +
+        '<div class="modal-item-top">' +
+          '<div class="modal-item-title">' + escapeHtml(it.workName || ('분석 ' + (idx+1))) + '</div>' +
+          '<div class="modal-item-sub">검사: ' + date + ' · ' + fileInfo + '</div>' +
+        '</div>' +
+        '<div class="modal-item-gambar ' + badge + '">' + gLabel + '</div>' +
+        '<div class="modal-item-meta">' +
+          '<div class="date">' + gLabel + '</div>' +
+          '<div class="files">저장된 텍스트: ' + regLen + '자 / ' + subLen + '자</div>' +
+        '</div>' +
+      '</div>';
+    }).join('') + '</div>';
+    myworkBody.querySelectorAll('.modal-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = parseInt(el.dataset.idx, 10);
+        const items = loadMyWork();
+        const it = items[idx];
+        if(it) restoreMyWork(it);
+      });
+    });
+  }
+
+  function renderFileListFromSaved(filesArr, textarea, isMulti){
+    const el = isMulti ? subListEl : regListEl;
+    el.innerHTML = filesArr.map(f => {
+      return '<div class="file-item">' +
+        '<span class="file-icon" style="background:var(--pass-bg);color:var(--pass)">✓</span>' +
+        '<span class="file-name" title="' + escapeHtml(f.name) + '">' + escapeHtml(f.name) + '</span>' +
+        (f.size ? '<span class="file-size">' + formatSize(f.size) + '</span>' : '') +
+        '<span class="file-size" style="color:var(--pass)">저장됨</span>' +
+      '</div>';
+    }).join('');
+  }
+
+  function restoreMyWork(it){
+    R.value = it.regulationText || '';
+    S.value = it.submissionText || '';
+    if(it.regulationFiles && it.regulationFiles.length) renderFileListFromSaved(it.regulationFiles, R, false);
+    if(it.submissionFiles && it.submissionFiles.length) renderFileListFromSaved(it.submissionFiles, S, true);
+    if(it.lastResult){
+      render(it.lastResult);
+      demo.style.display = 'grid';
+      detailWrap.style.display = 'block';
+      afterActions.style.display = 'flex';
+    } else {
+      clearAll();
+    }
+  }
+
+  function primarySubmissionFileName(){
+    const files = submissionFiles.filter(f => f.status === 'OK');
+    if(files.length) return files[0].name;
+    return null;
+  }
+
+  function autoWorkName(){
+    const name = primarySubmissionFileName();
+    if(name) return name;
+    return '분석 ' + new Date().toISOString().replace(/T/, ' ').slice(0, 16).replace(/[-:]/g, '');
+  }
+
+  function buildEntry(){
+    return {
+      workName: autoWorkName(),
+      timestamp: Date.now(),
+      overallGate: lastResult.overallGate,
+      regulationText: R.value.trim(),
+      submissionText: S.value.trim(),
+      regulationFiles: regulationFiles.filter(f => f.status === 'OK').map(f => ({name: f.name, size: f.size})),
+      submissionFiles: submissionFiles.filter(f => f.status === 'OK').map(f => ({name: f.name, size: f.size})),
+      lastResult: JSON.parse(JSON.stringify(lastResult))
+    };
+  }
+
+  function entrySignature(entry){
+    return [
+      entry.regulationText,
+      entry.submissionText,
+      entry.regulationFiles.map(f => f.name).join('\u001F'),
+      entry.submissionFiles.map(f => f.name).join('\u001F')
+    ].join('\u001E');
+  }
+
+  function autoSave(){
+    if(!lastResult) return;
+    const newEntry = buildEntry();
+    const sig = entrySignature(newEntry);
+    const items = loadMyWork();
+    const idx = items.findIndex(it => entrySignature(it) === sig);
+    if(idx >= 0){
+      items[idx] = newEntry;
+    } else {
+      items.unshift(newEntry);
+    }
+    saveMyWork(items);
+    renderMyWorkList();
+  }
+
+  function saveAnalysis(){
+    autoSave();
+  }
+
+  myworkLink.addEventListener('click', (e) => {
+    e.preventDefault();
+    renderMyWorkList();
+    myworkOverlay.classList.add('on');
+    myworkBody.scrollTop = 0;
+  });
+  myworkClose.addEventListener('click', () => myworkOverlay.classList.remove('on'));
+  myworkCloseBtn.addEventListener('click', () => myworkOverlay.classList.remove('on'));
+  myworkSaveBtn.addEventListener('click', saveCurrentAnalysis);
+  window.addEventListener('click', (e) => {
+    if(e.target === myworkOverlay) myworkOverlay.classList.remove('on');
+  });
+  document.addEventListener('keydown', (e) => {
+    if(e.key === 'Escape' && myworkOverlay.classList.contains('on')) myworkOverlay.classList.remove('on');
   });
 
   // 예시 데이터
